@@ -195,9 +195,10 @@ A microstrip patch antenna consists of a thin metallic radiating patch printed o
 
 \begin{table}[!htbp]
     \centering
+    \small
     \caption{Comparative summary of the five antenna types.}
     \label{tab:antenna_comparison}
-    \begin{tabularx}{\linewidth}{l l l X}
+    \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X}
         \toprule
         \textbf{Antenna Type} & \textbf{Category} & \textbf{Typical Length} & \textbf{Primary Applications} \\
         \midrule
@@ -289,19 +290,28 @@ Using $c \approx 3 \times 10^8\text{ m/s}$ and $\lambda = c / f$, Table~\ref{tab
 
 \begin{table}[!htbp]
     \centering
+    \small
     \caption{Wavelength and physical antenna length examples from Lecture 4 (Slides 26 and 27).}
     \label{tab:lecture4_lengths}
-    \begin{tabularx}{\linewidth}{l r r r r r}
-        \toprule
-        \textbf{Wireless System} & \textbf{Frequency ($f$)} & \textbf{Wavelength ($\lambda$)} & \textbf{Full-Wave ($L=\lambda$)} & \textbf{Half-Wave ($L=\lambda/2$)} & \textbf{Quarter-Wave ($L=\lambda/4$)} \\
-        \midrule
-        Medium Wave / AM Radio & $1\text{ MHz}$ & $300\text{ m}$ & $300\text{ m}$ & $150\text{ m}$ & $75\text{ m}$ \\
-        VHF Broadcast & $100\text{ MHz}$ & $3\text{ m}$ & $3\text{ m}$ & $1.5\text{ m}$ & $0.75\text{ m}$ \\
-        UHF / Mobile & $1\text{ GHz}$ & $0.30\text{ m}$ & $0.30\text{ m}$ & $0.15\text{ m}$ & $0.075\text{ m}$ \\
-        Wi-Fi (2.4 GHz)$^*$ & $2.4\text{ GHz}$ & $0.125\text{ m}$ & $0.125\text{ m}$ & $0.0625\text{ m}$ & $0.03125\text{ m}$ \\
-        \bottomrule
-    \end{tabularx}
-    \vspace{3pt}
+    \resizebox{\linewidth}{!}{%
+        \begin{tabular}{@{}l r r r r r@{}}
+            \toprule
+            \textbf{Wireless System} &
+            \begin{tabular}{@{}r@{}}\textbf{Frequency}\\($f$)\end{tabular} &
+            \begin{tabular}{@{}r@{}}\textbf{Wavelength}\\($\lambda$)\end{tabular} &
+            \begin{tabular}{@{}r@{}}\textbf{Full-Wave}\\($L=\lambda$)\end{tabular} &
+            \begin{tabular}{@{}r@{}}\textbf{Half-Wave}\\($L=\lambda/2$)\end{tabular} &
+            \begin{tabular}{@{}r@{}}\textbf{Quarter-Wave}\\($L=\lambda/4$)\end{tabular} \\
+            \midrule
+            Medium Wave / AM Radio & $1\text{ MHz}$ & $300\text{ m}$ & $300\text{ m}$ & $150\text{ m}$ & $75\text{ m}$ \\
+            VHF Broadcast & $100\text{ MHz}$ & $3\text{ m}$ & $3\text{ m}$ & $1.5\text{ m}$ & $0.75\text{ m}$ \\
+            UHF / Mobile & $1\text{ GHz}$ & $0.30\text{ m}$ & $0.30\text{ m}$ & $0.15\text{ m}$ & $0.075\text{ m}$ \\
+            Wi-Fi (2.4 GHz)$^*$ & $2.4\text{ GHz}$ & $0.125\text{ m}$ & $0.125\text{ m}$ & $0.0625\text{ m}$ & $0.03125\text{ m}$ \\
+            \bottomrule
+        \end{tabular}%
+    }
+    \vspace{4pt}
+
     {\footnotesize $^*$Exact formula evaluation from $\lambda = 3 \times 10^8 / (2.4 \times 10^9) = 0.125\text{ m}$ ($12.5\text{ cm}$), giving $L_{\text{half}} = 6.25\text{ cm}$ and $L_{\text{quarter}} = 3.125\text{ cm}$.}
 \end{table}
 
