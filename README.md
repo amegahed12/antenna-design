@@ -1,4 +1,4 @@
-# Project 2: Antenna Design and Simulation
+# Antenna Design and Simulation
 
 A Python toolkit and LaTeX technical report for designing, calculating, and visualizing fundamental antenna models (Dipole, Monopole, Loop, Yagi-Uda, and Microstrip Patch) based on **Mobile Communication Systems (Lecture 4)** at the Computer Science Department, Suez Canal University.
 
