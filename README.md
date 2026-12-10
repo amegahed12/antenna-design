@@ -22,7 +22,7 @@ A Python toolkit and LaTeX technical report for designing, calculating, and visu
 ## Repository Structure
 
 ```text
-project2-antenna-design/
+antenna-design/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
