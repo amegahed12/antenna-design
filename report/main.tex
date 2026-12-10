@@ -1,0 +1,447 @@
+% !TEX program = lualatex
+\documentclass[11pt,a4paper]{article}
+
+% Layout and Typography (LuaLaTeX compatible with Arabic support)
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{fontspec}
+\usepackage[bidi=basic,english]{babel}
+\babelprovide[import]{arabic}
+\babelfont{rm}{Latin Modern Roman}
+\babelfont{sf}{Latin Modern Sans}
+\babelfont[arabic]{rm}[Renderer=HarfBuzz]{Noto Naskh Arabic}
+\babelfont[arabic]{sf}[Renderer=HarfBuzz]{Noto Sans Arabic}
+
+% Math, Tables, Figures, Code, and Styling
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{hyperref}
+
+% Graphics search paths (works when compiled from report/ or repo root)
+\graphicspath{{../plots/}{../assets/diagrams/}{plots/}{assets/diagrams/}}
+
+% Color Palette
+\definecolor{primary}{RGB}{27,54,93}
+\definecolor{accent}{RGB}{0,128,128}
+\definecolor{coral}{RGB}{200,75,49}
+\definecolor{codebg}{RGB}{248,250,252}
+\definecolor{rulegray}{RGB}{203,213,225}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=accent,
+    citecolor=primary,
+    pdftitle={Project 2: Antenna Design and Simulation},
+    pdfauthor={Mobile Communication Systems Project 2 Team}
+}
+
+% Paragraph Spacing
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+% Header and Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primary}\textbf{Antenna Design and Simulation}}
+\fancyhead[R]{\small\color{gray}Mobile Communication Systems (Lecture 4)}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Code Listing Style
+\lstset{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    frame=single,
+    rulecolor=\color{rulegray},
+    breaklines=true,
+    xleftmargin=6pt,
+    xrightmargin=6pt,
+    aboveskip=8pt,
+    belowskip=8pt
+}
+
+% Callout Box Macro
+\newcommand{\keytakeaway}[2]{%
+    \vspace{6pt}\noindent\colorbox{primary!7}{%
+        \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+            \vspace{4pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{4pt}%
+        }%
+    }\vspace{6pt}%
+}
+
+\begin{document}
+
+% ============================================================================
+% TITLE PAGE
+% ============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.6cm}
+    {\large\textsc{Suez Canal University}\par}
+    {\normalsize Faculty of Computers and Informatics, Computer Science Department\par}
+    \vspace{0.8cm}
+    \rule{\linewidth}{1.2pt}\par
+    \vspace{0.5cm}
+    {\LARGE\bfseries\color{primary} Project 2: Antenna Design and Simulation\par}
+    \vspace{0.25cm}
+    {\large Mobile Communication Systems\par}
+    \vspace{0.5cm}
+    \rule{\linewidth}{1.2pt}\par
+
+    \vspace{1.0cm}
+    \begin{tabular}{rl}
+        \textbf{Supervised by:} & Dr. Hasan Al-Mahdi \\
+        \textbf{Teaching Assistant:} & TA. Merhan Hesham \\
+        \textbf{Reference Material:} & Mobile Communication Systems, Lecture 4 (Fundamentals of Antennas)
+    \end{tabular}
+
+    \vspace{1.1cm}
+    {\large\bfseries\color{primary} Team Members\par}
+    \vspace{0.35cm}
+
+    \begin{tabular}{>{\raggedleft\arraybackslash}p{7.8cm} c}
+        \toprule
+        \multicolumn{1}{c}{\textbf{Name}} & \textbf{Section} \\
+        \midrule
+        \foreignlanguage{arabic}{عبدالرحمن مجاهد اسليم سالم} & 2 \\
+        \foreignlanguage{arabic}{أسامة محمد علي حسين} & 1 \\
+        \foreignlanguage{arabic}{زياد أحمد فتحي} & 2 \\
+        \foreignlanguage{arabic}{محمد صلاح محمد محمد} & 3 \\
+        \foreignlanguage{arabic}{محمد ياسر زكي} & 3 \\
+        \foreignlanguage{arabic}{يوسف خالد رضا حسين} & 3 \\
+        \foreignlanguage{arabic}{احمد يوسف أبوالوفا عطية} & 1 \\
+        \bottomrule
+    \end{tabular}
+
+    \vfill
+    {\small Academic Year 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ============================================================================
+% SECTION 1: INTRODUCTION
+% ============================================================================
+\section{Introduction to Antennas}
+
+\subsection{What Is an Antenna?}
+In wireless communication systems, an antenna is a metallic structure engineered to radiate and receive electromagnetic (EM) waves. Electromagnetic waves consist of mutually perpendicular, time-varying electric ($E$) and magnetic ($H$) fields that propagate through free space at the speed of light, $c \approx 3 \times 10^8\text{ m/s}$. When alternating radio-frequency (RF) currents accelerate electric charges along a conductor, time-varying fields detach from the physical circuit and travel outward into space.
+
+Close to the radiating structure (the \textit{near field}), the electromagnetic field distribution is spatially complex and contains reactive stored energy. Far from the source (the \textit{far field}), the radiated energy stabilizes and is well approximated as a transverse electromagnetic plane wave whose intensity decreases with distance.
+
+\subsection{The Antenna as a Transducer}
+Fundamentally, an antenna functions as a \textbf{metallic transducer} that serves as the physical interface between two distinct energy domains:
+\begin{itemize}
+    \item \textbf{Guided electrical RF energy:} Alternating currents and voltages confined inside a transmission line (such as a coaxial cable, waveguide, or microstrip feed line).
+    \item \textbf{Radiated electromagnetic waves:} Unbounded oscillating electric and magnetic fields propagating through free space.
+\end{itemize}
+
+In an open-ended two-wire transmission line, electric fields fringe slightly at the open termination, but most energy either remains stored near the conductors or cancels out due to opposite currents, yielding poor radiation efficiency. By bending the conductors outward (for example, into a dipole), fields from both arms add constructively in broadside directions, converting guided circuit energy into useful radiated power.
+
+\subsection{Transmit vs. Receive Operation and Reciprocity}
+An antenna operates symmetrically in both communication directions:
+\begin{itemize}
+    \item \textbf{Transmission (Tx):} The transmitter feeds time-varying RF current into the antenna terminals, launching electromagnetic waves into free space.
+    \item \textbf{Reception (Rx):} Passing electromagnetic waves induce time-varying currents and voltages on the metallic conductors of the receiving antenna, which are delivered to the receiver front end.
+\end{itemize}
+
+By the \textbf{Principle of Reciprocity}, most linear passive antennas exhibit identical directional patterns, gain, impedance, and efficiency characteristics in transmit and receive modes. Consequently, the same physical antenna can perform both transmission and reception in a wireless transceiver, typically separated in time or frequency using a duplexer or switch.
+
+\keytakeaway{Core Concept}{An antenna does not create energy. It acts as a reciprocal transducer that matches a guided transmission line to free space and focuses available RF power into desired angular directions.}
+
+% ============================================================================
+% SECTION 2: TYPES OF ANTENNAS
+% ============================================================================
+\section{Types of Antennas}
+
+Practical wireless systems select antenna geometries based on operating frequency, physical size constraints, required coverage area, and desired gain. Antennas are broadly grouped into \textbf{omnidirectional} types (providing uniform $360^\circ$ horizontal azimuth coverage with a toroidal or doughnut-shaped 3D pattern) and \textbf{directional} types (focusing energy into a narrow main lobe for higher gain and reduced interference). Figure~\ref{fig:antenna_types} illustrates the physical structure of the five primary antenna models studied in this project.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{antenna_types_overview.png}
+    \caption{Physical schematics of the five core antenna architectures: Half-Wave Dipole, Quarter-Wave Monopole, Loop, Yagi-Uda Directional Array, and Microstrip Patch.}
+    \label{fig:antenna_types}
+\end{figure}
+
+\subsection{Dipole Antenna}
+A dipole consists of two collinear conductive arms fed at the center by an RF transmission line. The most common configuration is the \textbf{half-wave dipole} ($L = \lambda/2$), which achieves resonance with a standard radiation resistance of approximately $73\,\Omega$ and a directivity of $1.64$ ($2.15\text{ dBi}$). Its 3D radiation pattern forms a torus (doughnut): uniform $360^\circ$ radiation in the horizontal azimuth plane and a figure-8 profile with complete nulls along the vertical axis.
+
+\subsection{Monopole Antenna}
+A monopole (often built as a vertical whip) is formed by replacing the lower arm of a dipole with a conducting ground plane. The most common design is the \textbf{quarter-wave monopole} ($L = \lambda/4$). Because the ground plane mirrors the upper conductor via image theory, the monopole radiates primarily into the upper hemisphere, doubling its directivity ($3.28$, or $5.16\text{ dBi}$) while halving its radiation resistance to roughly $36.5\,\Omega$. Monopoles are widely used in AM/FM broadcast towers, vehicles, and handheld radios.
+
+\subsection{Loop Antenna}
+A loop antenna forms a closed conducting path (circular, square, or rectangular) driven at a feed gap. Electrically small loops (circumference $\ll \lambda$) behave as magnetic dipoles with a toroidal radiation pattern similar to a dipole, but they exhibit low radiation resistance ($R_r$ can be only a few ohms) and narrow bandwidth. Loops are popular in compact RF receivers, AM radio direction finding, RFID tags, and near-field sensing.
+
+\subsection{Yagi-Uda Antenna}
+The Yagi-Uda array is a classic \textbf{directional} antenna composed of parallel elements mounted along a supporting boom:
+\begin{itemize}
+    \item \textbf{Reflector (behind):} A slightly longer parasitic element that reflects backward radiation toward the forward direction.
+    \item \textbf{Driven element (feed):} Typically a half-wave dipole connected directly to the RF feed line.
+    \item \textbf{Directors (in front):} One or more slightly shorter parasitic elements that constructively phase-align the wave into a narrow forward main beam.
+\end{itemize}
+By shaping the pattern into a strong main lobe with small side lobes and a suppressed back lobe, Yagi-Uda arrays achieve high gain and directivity for VHF/UHF television reception and point-to-point links.
+
+\subsection{Microstrip Patch Antenna}
+A microstrip patch antenna consists of a thin metallic radiating patch printed on top of a dielectric substrate backed by a metallic ground plane. Because waves travel more slowly inside the dielectric substrate (relative permittivity $\varepsilon_r$), the resonant patch length shrinks to $L \approx \lambda / (2\sqrt{\varepsilon_{\text{eff}}})$. Patch antennas are low-profile, lightweight, and inexpensive to fabricate on printed circuit boards, making them standard in Wi-Fi routers, smartphones, WLAN access points, and GPS receivers.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Comparative summary of the five antenna types.}
+    \label{tab:antenna_comparison}
+    \begin{tabularx}{\linewidth}{l l l X}
+        \toprule
+        \textbf{Antenna Type} & \textbf{Category} & \textbf{Typical Length} & \textbf{Primary Applications} \\
+        \midrule
+        Half-Wave Dipole & Omnidirectional & $L = \lambda / 2$ & FM/TV broadcast, Wi-Fi routers, reference testing \\
+        Quarter-Wave Monopole & Omnidirectional & $L = \lambda / 4$ & AM/FM towers, vehicle antennas, handheld radios \\
+        Small Loop & Omnidirectional & $C \ll \lambda$ & AM receivers, direction finding, RFID \\
+        Yagi-Uda Array & Directional & Driven $\approx \lambda / 2$ & VHF/UHF TV reception, point-to-point links \\
+        Microstrip Patch & Directional & $L \approx \lambda / (2\sqrt{\varepsilon_{\text{eff}}})$ & WLAN, GPS, cellular handsets, aerospace \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% ============================================================================
+% SECTION 3: THEORY USED IN THE PROJECT
+% ============================================================================
+\section{Theoretical Framework Used in the Project}
+
+\subsection{Wavelength and Proportional Antenna Length}
+The free-space wavelength $\lambda$ (in meters) is inversely proportional to the operating frequency $f$ (in Hertz):
+\begin{equation}
+    \lambda = \frac{c}{f}, \qquad c \approx 3 \times 10^8\text{ m/s}
+\end{equation}
+An antenna's physical dimension $L$ is designed as a precise fraction or multiple $k$ of the target wavelength:
+\begin{equation}
+    L = k \cdot \lambda
+\end{equation}
+Specifically, a full-wave dipole uses $k = 1$ ($L = \lambda$), a half-wave dipole uses $k = 0.5$ ($L = \lambda/2$), and a quarter-wave monopole uses $k = 0.25$ ($L = \lambda/4$). Higher operating frequencies yield shorter wavelengths and correspondingly smaller antennas.
+
+\subsection{Directivity and Antenna Gain}
+An \textbf{isotropic antenna} is an ideal theoretical point source that radiates equally in all directions over a sphere ($G = 1$, or $0\text{ dBi}$). Real antennas concentrate energy into preferred angles. \textbf{Directivity} ($D$) measures how strongly an antenna focuses radiated power in its peak direction relative to an isotropic radiator. \textbf{Gain} ($G$) incorporates internal radiation efficiency ($\eta$) and is defined as:
+\begin{equation}
+    G = \frac{P_{\text{antenna}}}{P_{\text{isotropic}}} = \eta \cdot D, \qquad G_{\text{dB}} = 10 \log_{10}(G)
+\end{equation}
+In normalized polar plots, power levels are referenced against the antenna's own peak radiation ($0\text{ dB}$) via:
+\begin{equation}
+    \text{Relative Power (dB)} = 10 \log_{10}\!\left(\frac{P}{P_{\max}}\right)
+\end{equation}
+Each $10\text{ dB}$ decrease corresponds to a factor-of-ten reduction in relative power ($-10\text{ dB} = 10\%$, $-20\text{ dB} = 1\%$, $-30\text{ dB} = 0.1\%$). Importantly, a radiation pattern plots relative strength versus angle at a fixed observation distance, not physical propagation distance.
+
+\subsection{Radiation Resistance and Equivalent Circuit}
+From the perspective of the RF source, a resonant antenna behaves as a series combination of two resistances, illustrated in Figure~\ref{fig:equiv_circuit}:
+\begin{itemize}
+    \item \textbf{Radiation Resistance ($R_r$):} An equivalent resistance (not a physical heating element) representing the conversion of electrical power into radiated electromagnetic waves: $P_r = I_{\text{rms}}^2 R_r$.
+    \item \textbf{Loss Resistance ($R_L$):} Ohmic conductor and dielectric losses that dissipate input power as wasted heat: $P_l = I_{\text{rms}}^2 R_L$.
+\end{itemize}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.88\linewidth]{equivalent_circuit.png}
+    \caption{Equivalent input resistance circuit of a resonant antenna showing radiation resistance ($R_r$) and loss resistance ($R_L$).}
+    \label{fig:equiv_circuit}
+\end{figure}
+
+\subsection{Radiation Efficiency}
+Radiation efficiency ($\eta$) is the ratio of useful radiated power to total input power delivered to the antenna terminals:
+\begin{equation}
+    \eta = \frac{P_r}{P_r + P_l} = \frac{I_{\text{rms}}^2 R_r}{I_{\text{rms}}^2 R_r + I_{\text{rms}}^2 R_L} = \frac{R_r}{R_r + R_L}
+\end{equation}
+Maximizing $R_r$ while minimizing conductor losses $R_L$ produces high radiation efficiency.
+
+\subsection{Beamwidth, Bandwidth, and Polarization}
+\begin{itemize}
+    \item \textbf{Beamwidth:} The angular width of the main lobe. The \textbf{Half-Power Beamwidth (HPBW)} is the angle between the two directions where radiated power falls to half of its peak ($-3\text{ dB}$). The \textbf{First Null Beamwidth (FNBW)} is the angular span between the first nulls adjacent to the main lobe. Gain and beamwidth are inversely related: higher gain implies a narrower beamwidth.
+    \item \textbf{Bandwidth ($BW$):} The operating frequency range over which the antenna maintains acceptable efficiency and impedance matching:
+    \begin{equation}
+        BW = F_H - F_L
+    \end{equation}
+    where $F_H$ and $F_L$ are the highest and lowest usable frequencies.
+    \item \textbf{Polarization:} The geometric orientation of the oscillating electric field vector ($E$) relative to the ground plane (linear vertical/horizontal, circular, or elliptical). Matching Tx and Rx polarization maximizes received power.
+\end{itemize}
+
+% ============================================================================
+% SECTION 4: NUMERICAL EXAMPLES FROM LECTURE 4
+% ============================================================================
+\section{Numerical Examples from Lecture 4}
+
+To validate our analytical equations and software implementation, every numerical example presented in Mobile Communication Systems Lecture 4 is reproduced and verified below.
+
+\subsection{Example 1: Photon Transmission Rate at Constant Power (Slide 11)}
+Total transmitted power depends on both the energy per photon ($hf$) and the number of photons emitted per second ($N$), expressed as $P = N h f$. Consider two signals transmitting the exact same total power $P = 1\text{ W}$:
+\begin{itemize}
+    \item \textbf{Signal A (Lower Frequency):} $f_A = 1\text{ GHz} = 10^9\text{ Hz}$, giving $N_A = \frac{P}{h f_A} \approx 1.509 \times 10^{24}\text{ photons/s}$.
+    \item \textbf{Signal B (Higher Frequency):} $f_B = 10\text{ GHz} = 10^{10}\text{ Hz}$, giving $N_B = \frac{P}{h f_B} \approx 1.509 \times 10^{23}\text{ photons/s}$.
+\end{itemize}
+Because $f_B = 10 f_A$ at constant power $P$, we obtain $N_A = 10 N_B$. The $1\text{ GHz}$ signal transmits 10 times more photons per second, demonstrating that higher frequency does not automatically mean higher total signal power.
+
+\subsection{Example 2: Wavelength and Antenna Length Across Frequency Bands (Slides 26 and 27)}
+Using $c \approx 3 \times 10^8\text{ m/s}$ and $\lambda = c / f$, Table~\ref{tab:lecture4_lengths} summarizes the low-frequency (AM Radio, VHF Broadcast) and high-frequency (UHF Mobile, Wi-Fi 2.4 GHz) design examples from Lecture 4.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Wavelength and physical antenna length examples from Lecture 4 (Slides 26 and 27).}
+    \label{tab:lecture4_lengths}
+    \begin{tabularx}{\linewidth}{l r r r r r}
+        \toprule
+        \textbf{Wireless System} & \textbf{Frequency ($f$)} & \textbf{Wavelength ($\lambda$)} & \textbf{Full-Wave ($L=\lambda$)} & \textbf{Half-Wave ($L=\lambda/2$)} & \textbf{Quarter-Wave ($L=\lambda/4$)} \\
+        \midrule
+        Medium Wave / AM Radio & $1\text{ MHz}$ & $300\text{ m}$ & $300\text{ m}$ & $150\text{ m}$ & $75\text{ m}$ \\
+        VHF Broadcast & $100\text{ MHz}$ & $3\text{ m}$ & $3\text{ m}$ & $1.5\text{ m}$ & $0.75\text{ m}$ \\
+        UHF / Mobile & $1\text{ GHz}$ & $0.30\text{ m}$ & $0.30\text{ m}$ & $0.15\text{ m}$ & $0.075\text{ m}$ \\
+        Wi-Fi (2.4 GHz)$^*$ & $2.4\text{ GHz}$ & $0.125\text{ m}$ & $0.125\text{ m}$ & $0.0625\text{ m}$ & $0.03125\text{ m}$ \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{3pt}
+    {\footnotesize $^*$Exact formula evaluation from $\lambda = 3 \times 10^8 / (2.4 \times 10^9) = 0.125\text{ m}$ ($12.5\text{ cm}$), giving $L_{\text{half}} = 6.25\text{ cm}$ and $L_{\text{quarter}} = 3.125\text{ cm}$.}
+\end{table}
+
+This progression explains why AM broadcast towers must stand tens of meters tall while Wi-Fi and cellular antennas fit compactly inside routers and smartphones.
+
+\subsection{Example 3: Relative Power dB Scale and Reference Gain Profiles (Slides 41 and 49)}
+For polar plot interpretation, Slide 41 maps normalized dB rings to linear power ratios: $0\text{ dB}$ represents $100\%$ ($1$), $-10\text{ dB}$ represents $10\%$ ($0.1$), $-20\text{ dB}$ represents $1\%$ ($0.01$), $-30\text{ dB}$ represents $0.1\%$ ($0.001$), and $-40\text{ dB}$ represents $0.01\%$ ($0.0001$). Slide 49 compares three benchmark antenna gain profiles:
+\begin{itemize}
+    \item \textbf{Isotropic Antenna:} $G = 1 \implies G_{\text{dB}} = 10\log_{10}(1) = 0\text{ dBi}$.
+    \item \textbf{Half-Wave Dipole:} $G = 1.64 \implies G_{\text{dB}} = 10\log_{10}(1.64) = 2.15\text{ dBi}$.
+    \item \textbf{Parabolic Dish:} $G = 1000 \implies G_{\text{dB}} = 10\log_{10}(1000) = 30\text{ dBi}$.
+\end{itemize}
+
+\subsection{Example 4: Radiation Resistance and Efficiency Scenarios (Slide 52)}
+Both scenarios drive an antenna with $I_{\text{rms}} = 2\text{ A}$ and fixed conductor loss resistance $R_L = 10\,\Omega$:
+\begin{itemize}
+    \item \textbf{Scenario A (High Efficiency, $R_r = 50\,\Omega$):}
+    \[
+        P_r = 2^2 \times 50 = 200\text{ W}, \qquad P_l = 2^2 \times 10 = 40\text{ W}, \qquad P_{\text{in}} = 240\text{ W}
+    \]
+    \[
+        \eta = \frac{200}{240} = \frac{50}{50 + 10} = 0.833 = 83.3\%
+    \]
+    \item \textbf{Scenario B (Low Efficiency, $R_r = 10\,\Omega$):}
+    \[
+        P_r = 2^2 \times 10 = 40\text{ W}, \qquad P_l = 2^2 \times 10 = 40\text{ W}, \qquad P_{\text{in}} = 80\text{ W}
+    \]
+    \[
+        \eta = \frac{40}{80} = \frac{10}{10 + 10} = 0.50 = 50.0\%
+    \]
+\end{itemize}
+In Scenario A, over four-fifths of the input power radiates into space, whereas in Scenario B half of the input power is wasted as heat.
+
+\subsection{Example 5: Operating Bandwidth Calculation (Slide 53)}
+For a broadband antenna operating from $F_L = 700\text{ MHz} = 0.7\text{ GHz}$ to $F_H = 2.5\text{ GHz}$:
+\begin{equation}
+    BW = F_H - F_L = 2.5\text{ GHz} - 0.7\text{ GHz} = 1.8\text{ GHz} \quad (1800\text{ MHz})
+\end{equation}
+
+% ============================================================================
+% SECTION 5: PRACTICAL IMPLEMENTATION
+% ============================================================================
+\section{Practical Implementation and Software Architecture}
+
+The practical component is implemented in Python using \texttt{numpy} and \texttt{matplotlib}, organized as a modular repository with automated unit tests and an optional Tkinter desktop GUI:
+\begin{itemize}
+    \item \texttt{src/antenna\_calculator.py}: Core physics engine supporting frequency unit conversion (Hz, kHz, MHz, GHz), wavelength, antenna length across seven preset models (\texttt{dipole}, \texttt{full\_wave\_dipole}, \texttt{monopole}, \texttt{patch}, \texttt{loop}, \texttt{yagi}, \texttt{isotropic}), radiation efficiency, directivity, effective gain ($G = \eta D$), beamwidth (HPBW/FNBW), bandwidth, and power dissipation ($P_r$, $P_l$, $P_{\text{in}}$).
+    \item \texttt{src/radiation\_patterns.py}: Generates 300-DPI polar plots for dipole, omnidirectional, and directional patterns, plus the radiation efficiency curve.
+    \item \texttt{src/cli.py} and \texttt{src/gui.py}: Command-line and Tkinter graphical interfaces for interactive experimentation and Lecture 4 verification.
+    \item \texttt{tests/test\_antenna\_calculator.py}: Automated \texttt{unittest} suite verifying all Lecture 4 numerical examples.
+\end{itemize}
+
+\subsection{Verified Program Output}
+Executing \texttt{python3 src/cli.py --freq 2.4 --unit GHz --rr 50 --rl 10 --type dipole --current 2.0} produces the following verified output:
+
+\begin{lstlisting}[caption={CLI output for a 2.4 GHz Half-Wave Dipole with Scenario A resistance parameters.}]
+================================================================
+Antenna Model        : Half-Wave Dipole (dipole)
+Operating Frequency  : 2.4 GHz
+Wavelength (lambda)  : 0.1250 m (12.50 cm)
+Antenna Length (L)   : 0.0625 m (6.25 cm)
+----------------------------------------------------------------
+Radiation Res. (Rr)  : 50.00 Ohm
+Loss Resistance (RL) : 10.00 Ohm
+Efficiency (eta)     : 0.8333 (83.33%)
+Directivity (D)      : 1.64 (2.15 dBi)
+Gain (G = eta * D)   : 1.37 (1.36 dBi)
+Beamwidth (HPBW/FNBW): 78.0 deg / 180.0 deg
+Bandwidth (BW)       : 240 MHz
+----------------------------------------------------------------
+RMS Current (I_rms)  : 2.00 A
+Radiated Power (Pr)  : 200.00 W
+Loss Power (Pl)      : 40.00 W
+Total Input Power    : 240.00 W
+================================================================
+\end{lstlisting}
+
+Running \texttt{python3 -m unittest discover -s tests -v} passes all 7 automated verification checks corresponding to Slides 11, 26, 27, 49, 52, and 53.
+
+% ============================================================================
+% SECTION 6: RADIATION PATTERNS AND RESULTS INTERPRETATION
+% ============================================================================
+\section{Radiation Pattern Visualizations and Results Interpretation}
+
+\subsection{Half-Wave Dipole Pattern (Elevation and Azimuth)}
+Figure~\ref{fig:dipole_plot} presents the simulated half-wave dipole radiation pattern in both principal planes on a normalized decibel scale down to $-30\text{ dB}$. In the vertical elevation plane (left), the pattern forms the classic figure-8 shape governed by $| \cos(\frac{\pi}{2}\cos\theta) / \sin\theta |^2$, peaking broadside at $90^\circ$ and $270^\circ$ while dropping to deep nulls along the dipole axis ($0^\circ$ and $180^\circ$). In the horizontal azimuth plane (right), radiation remains uniform at $0\text{ dB}$ across all $360^\circ$, confirming why vertical dipoles serve users distributed around the horizon.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\linewidth]{dipole_radiation_pattern.png}
+    \caption{Simulated half-wave dipole radiation pattern: figure-8 vertical elevation cut (left) and uniform circular horizontal azimuth cut (right).}
+    \label{fig:dipole_plot}
+\end{figure}
+
+\subsection{Omnidirectional Antenna Pattern}
+Figure~\ref{fig:omni_plot} compares linear and decibel polar representations for an omnidirectional azimuth pattern, contrasting an ideal $0\text{ dB}$ reference circle against a practical whip antenna exhibiting minor $\pm 0.3\text{ dB}$ ripple. While omnidirectional designs provide complete horizontal coverage without aiming, spreading power equally in $360^\circ$ limits maximum gain compared to directional arrays.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.96\linewidth]{omni_radiation_pattern.png}
+    \caption{Omnidirectional azimuth pattern plotted in normalized linear power (left) and decibel scale (right).}
+    \label{fig:omni_plot}
+\end{figure}
+
+\subsection{Directional Pattern (Yagi-Uda Model)}
+Figure~\ref{fig:directional_plot} illustrates a directional Yagi-Uda radiation pattern on a polar dB plot. Energy is concentrated into a forward main lobe centered at $0^\circ$ with a measured half-power beamwidth of $\text{HPBW} = 45.6^\circ$ (bounded by the $-3\text{ dB}$ dotted rays). Smaller unintended side lobes appear near $\pm 66^\circ$ (around $-8.5\text{ dB}$), and a suppressed back lobe appears at $180^\circ$ (below $-12\text{ dB}$). This visualization directly confirms the fundamental trade-off between gain and beamwidth: focusing energy extends link range and suppresses off-axis interference at the expense of angular coverage.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.72\linewidth]{directional_radiation_pattern.png}
+    \caption{Simulated directional (Yagi-Uda) radiation pattern highlighting the main lobe, side lobes, back lobe, and $-3\text{ dB}$ HPBW boundaries.}
+    \label{fig:directional_plot}
+\end{figure}
+
+\subsection{Radiation Efficiency Sensitivity}
+Figure~\ref{fig:efficiency_plot} plots radiation efficiency $\eta = R_r / (R_r + R_L)$ as a function of radiation resistance $R_r$ for a fixed loss resistance $R_L = 10\,\Omega$, directly marking Lecture 4 Scenarios A and B. The curve exhibits steep gains when moving from low radiation resistance ($R_r = 10\,\Omega$, $\eta = 50.0\%$) to moderate radiation resistance ($R_r = 50\,\Omega$, $\eta = 83.3\%$), followed by diminishing returns above $70\,\Omega$. Consequently, electrically small antennas (whose $R_r$ drops sharply below $10\,\Omega$) suffer severe thermal losses unless conductor losses are aggressively minimized.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.86\linewidth]{efficiency_comparison.png}
+    \caption{Radiation efficiency vs. radiation resistance for fixed $R_L = 10\,\Omega$, highlighting Lecture 4 Scenario A ($83.3\%$) and Scenario B ($50.0\%$).}
+    \label{fig:efficiency_plot}
+\end{figure}
+
+% ============================================================================
+% SECTION 7: CONCLUSION AND REFERENCES
+% ============================================================================
+\section{Conclusion}
+
+This project designed and implemented a modular Python antenna modeling and visualization toolkit grounded in the electromagnetic theory of Mobile Communication Systems Lecture 4. Across all five core antenna types (dipole, monopole, loop, Yagi-Uda, and microstrip patch), our analytical engine computes wavelength, resonant length, radiation efficiency, directivity, effective gain, beamwidth, bandwidth, and power dissipation. Automated unit tests confirm exact agreement with every numerical example in Lecture 4, including multi-band antenna sizing from $1\text{ MHz}$ AM radio down to $2.4\text{ GHz}$ Wi-Fi, photon rate scaling, gain conversions, bandwidth calculation, and the $83.3\%$ vs. $50.0\%$ efficiency comparison. Together, the polar radiation plots and efficiency curve illustrate the core engineering trade-offs governing modern wireless link design.
+
+\begin{thebibliography}{9}
+\bibitem{lecture4}
+Prof. Dr. Hassan Al-Mahdi, \textit{Mobile Communication System: Lecture 4, Introduction to Wireless Communications and Fundamentals of Antennas}, Department of Computer Science, Suez Canal University.
+
+\bibitem{balanis}
+C. A. Balanis, \textit{Antenna Theory: Analysis and Design}, 4th ed., Wiley, 2016.
+
+\bibitem{stutzman}
+W. L. Stutzman and G. A. Thiele, \textit{Antenna Theory and Design}, 3rd ed., Wiley, 2012.
+\end{thebibliography}
+
+\end{document}
