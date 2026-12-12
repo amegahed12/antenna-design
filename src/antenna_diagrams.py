@@ -110,7 +110,7 @@ def draw_antenna_types_overview(output_path: Path) -> Path:
     ax_patch.add_patch(patch_poly)
     feed_poly = Polygon([(4.8, 2.4), (5.2, 2.4), (5.3, 3.4), (4.9, 3.4)], closed=True, facecolor="#D97706", edgecolor=AMBER, lw=1.4)
     ax_patch.add_patch(feed_poly)
-    ax_patch.text(5.15, 4.45, "Radiating Patch\nL = lambda / (2 sqrt(er))", ha="center", va="center", fontsize=8.2, fontweight="bold", color="white")
+    ax_patch.text(5.15, 4.45, "Radiating Patch\nL = lambda / (2 sqrt(eps_eff))", ha="center", va="center", fontsize=8.0, fontweight="bold", color="white")
     ax_patch.text(1.4, 6.2, "Dielectric Substrate + Ground Plane", ha="left", fontsize=8.5, color=SLATE, fontweight="bold")
     ax_patch.text(5.0, 1.0, "Microstrip Feed Line (WLAN / GPS)", ha="center", fontsize=8.5, color=AMBER, fontweight="bold")
 

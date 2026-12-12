@@ -14,10 +14,9 @@ from tkinter import messagebox, ttk
 from antenna_calculator import (
     ANTENNA_PRESETS,
     calculate_antenna_parameters,
-    calculate_bandwidth,
-    calculate_photon_rate,
     convert_frequency_to_hz,
     format_frequency,
+    format_lecture4_examples,
     format_length,
 )
 from radiation_patterns import generate_all_plots
@@ -170,8 +169,8 @@ class AntennaSimulatorApp:
 
         self.output_text = tk.Text(
             out_frame,
-            height=14,
-            wrap="none",
+            height=26,
+            wrap="word",
             font=self.mono_font,
             state="disabled",
             padx=8,
@@ -196,8 +195,8 @@ class AntennaSimulatorApp:
         screen_w = self.root.winfo_screenwidth()
         screen_h = self.root.winfo_screenheight()
 
-        target_w = min(max(820, req_w), int(screen_w * 0.90))
-        target_h = min(max(680, req_h), int(screen_h * 0.88))
+        target_w = min(max(860, req_w), int(screen_w * 0.92))
+        target_h = min(max(840, req_h), int(screen_h * 0.94))
 
         min_w = min(max(620, req_w - 80), target_w)
         min_h = min(max(500, req_h - 80), target_h)
@@ -252,48 +251,7 @@ class AntennaSimulatorApp:
 
     def on_lecture_examples(self) -> None:
         """Display all Lecture 4 numerical verification examples in the output pane."""
-        n_a = calculate_photon_rate(1.0, 1.0e9)
-        n_b = calculate_photon_rate(1.0, 10.0e9)
-        scen_a = calculate_antenna_parameters(1.0e9, 50.0, 10.0, "dipole", 2.0)
-        scen_b = calculate_antenna_parameters(1.0e9, 10.0, 10.0, "dipole", 2.0)
-        bw = calculate_bandwidth(700.0e6, 2.5e9)
-
-        lines = [
-            "=== Lecture 4 Numerical Verification Examples ===",
-            "",
-            "[Slide 11] Photon Rate at P = 1 W:",
-            f"  1 GHz  -> N_A = {n_a:.3e} photons/s",
-            f"  10 GHz -> N_B = {n_b:.3e} photons/s (Ratio: {n_a / n_b:.1f}x)",
-            "",
-            "[Slides 26-27] Wavelength and Physical Antenna Lengths:",
-        ]
-        for label, fval, unit in [
-            ("AM Radio", 1.0, "MHz"),
-            ("VHF Broadcast", 100.0, "MHz"),
-            ("UHF / Mobile", 1.0, "GHz"),
-            ("Wi-Fi (2.4 GHz)", 2.4, "GHz"),
-        ]:
-            f_hz = convert_frequency_to_hz(fval, unit)
-            full_r = calculate_antenna_parameters(f_hz, 73.0, 0.0, "full_wave_dipole")
-            half_r = calculate_antenna_parameters(f_hz, 73.0, 0.0, "dipole")
-            qtr_r = calculate_antenna_parameters(f_hz, 36.5, 0.0, "monopole")
-            lines.append(
-                f"  {label:16s} ({fval:g} {unit}): lambda={full_r.wavelength_m:.4g} m | "
-                f"Full={full_r.antenna_length_m:.4g} m | Half={half_r.antenna_length_m:.4g} m | "
-                f"Quarter={qtr_r.antenna_length_m:.5g} m"
-            )
-
-        lines.extend(
-            [
-                "",
-                "[Slide 52] Radiation Efficiency Scenarios (I_rms = 2 A):",
-                f"  Scenario A (Rr=50, RL=10): Pr={scen_a.radiated_power_w:.0f} W, Pl={scen_a.loss_power_w:.0f} W, Pin={scen_a.input_power_w:.0f} W, eta={scen_a.efficiency_percent:.1f}%",
-                f"  Scenario B (Rr=10, RL=10): Pr={scen_b.radiated_power_w:.0f} W, Pl={scen_b.loss_power_w:.0f} W, Pin={scen_b.input_power_w:.0f} W, eta={scen_b.efficiency_percent:.1f}%",
-                "",
-                f"[Slide 53] Bandwidth (FL = 700 MHz, FH = 2.5 GHz): BW = {format_frequency(bw)}",
-            ]
-        )
-        self._set_output("\n".join(lines))
+        self._set_output(format_lecture4_examples())
 
     def on_generate_plots(self) -> None:
         project_root = Path(__file__).resolve().parent.parent

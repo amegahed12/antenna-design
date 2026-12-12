@@ -13,6 +13,7 @@ report/*.fls
 report/*.fdb_latexmk
 report/*.synctex.gz
 report/*.pdf
+!report/report.pdf
 
 # OS
 .DS_Store
