@@ -186,6 +186,11 @@ def linear_to_db(value: float) -> float:
     return 10.0 * math.log10(value)
 
 
+def db_to_linear(db_value: float) -> float:
+    """Convert a decibel power value to a linear ratio: 10 ** (db_value / 10)."""
+    return 10.0 ** (db_value / 10.0)
+
+
 def calculate_bandwidth(f_low_hz: float, f_high_hz: float) -> float:
     """Compute operating bandwidth BW = F_H - F_L in Hz."""
     if f_low_hz <= 0 or f_high_hz <= 0:
@@ -280,3 +285,83 @@ def format_length(length_m: float) -> str:
     if length_m < 1.0:
         return f"{length_m:.4f} m ({length_m * 100.0:.2f} cm)"
     return f"{length_m:.3f} m"
+
+
+def format_lecture4_examples() -> str:
+    """Run and format all numerical verification examples from Lecture 4 slides."""
+    lines = ["=== Lecture 4 Numerical Verification Examples ===", ""]
+
+    # Slide 11: Photon rate at P = 1 W
+    n_a = calculate_photon_rate(1.0, 1.0e9)
+    n_b = calculate_photon_rate(1.0, 10.0e9)
+    lines.extend(
+        [
+            "[Slide 11] Photon Rate at P = 1 W:",
+            f"  f_A = 1 GHz  -> N_A = {n_a:.3e} photons/s",
+            f"  f_B = 10 GHz -> N_B = {n_b:.3e} photons/s (Ratio: {n_a / n_b:.1f}x)",
+            "",
+            "[Slides 26-27] Wavelength & Physical Antenna Lengths:",
+        ]
+    )
+
+    cases = [
+        ("AM Radio (1 MHz)", 1.0, "MHz"),
+        ("VHF (100 MHz)", 100.0, "MHz"),
+        ("UHF (1 GHz)", 1.0, "GHz"),
+        ("Wi-Fi (2.4 GHz)*", 2.4, "GHz"),
+    ]
+    for label, freq_val, unit in cases:
+        f_hz = convert_frequency_to_hz(freq_val, unit)
+        full_r = calculate_antenna_parameters(f_hz, 73.0, 0.0, "full_wave_dipole")
+        half_r = calculate_antenna_parameters(f_hz, 73.0, 0.0, "dipole")
+        qtr_r = calculate_antenna_parameters(f_hz, 36.5, 0.0, "monopole")
+        lines.append(
+            f"  {label:17s}: lam={full_r.wavelength_m:g} m | "
+            f"Full={full_r.antenna_length_m:g} m | "
+            f"Half={half_r.antenna_length_m:g} m | "
+            f"Qtr={qtr_r.antenna_length_m:g} m"
+        )
+    lines.append("  *Exact formula L=k*lam (Slide 27 lists 0.25/0.125/0.0625 m).")
+    lines.append("")
+
+    # Slide 41: Relative power dB scale
+    db_parts = [f"{db} dB={db_to_linear(db) * 100:g}%" for db in (0, -10, -20, -30, -40)]
+    lines.extend(
+        [
+            "[Slide 41] Relative Power dB Scale:",
+            "  " + ", ".join(db_parts),
+            "",
+        ]
+    )
+
+    # Slide 49: Reference gain profiles
+    lines.extend(
+        [
+            "[Slide 49] Reference Gain Profiles:",
+            f"  Isotropic (G=1): {linear_to_db(1.0):.0f} dBi | "
+            f"Dipole (G=1.64): {linear_to_db(1.64):.2f} dBi | "
+            f"Dish (G=1000): {linear_to_db(1000.0):.0f} dBi",
+            "",
+        ]
+    )
+
+    # Slide 52: Radiation efficiency scenarios (I_rms = 2 A)
+    scen_a = calculate_antenna_parameters(1.0e9, rr_ohm=50.0, rl_ohm=10.0, antenna_type="dipole", current_rms_a=2.0)
+    scen_b = calculate_antenna_parameters(1.0e9, rr_ohm=10.0, rl_ohm=10.0, antenna_type="dipole", current_rms_a=2.0)
+    lines.extend(
+        [
+            "[Slide 52] Radiation Efficiency Scenarios (I_rms = 2 A):",
+            f"  Scenario A (Rr=50, RL=10): Pr={scen_a.radiated_power_w:.0f} W, "
+            f"Pl={scen_a.loss_power_w:.0f} W, Pin={scen_a.input_power_w:.0f} W, "
+            f"eta={scen_a.efficiency_percent:.1f}%",
+            f"  Scenario B (Rr=10, RL=10): Pr={scen_b.radiated_power_w:.0f} W, "
+            f"Pl={scen_b.loss_power_w:.0f} W, Pin={scen_b.input_power_w:.0f} W, "
+            f"eta={scen_b.efficiency_percent:.1f}%",
+            "",
+        ]
+    )
+
+    # Slide 53: Bandwidth example
+    bw = calculate_bandwidth(700.0e6, 2.5e9)
+    lines.append(f"[Slide 53] Bandwidth (FL=700 MHz, FH=2.5 GHz): BW = {format_frequency(bw)}")
+    return "\n".join(lines)

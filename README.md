@@ -41,11 +41,16 @@ antenna-design/
 │   ├── directional_radiation_pattern.png
 │   └── efficiency_comparison.png
 ├── assets/
-│   └── diagrams/
-│       ├── antenna_types_overview.png
-│       └── equivalent_circuit.png
+│   ├── diagrams/
+│   │   ├── antenna_types_overview.png
+│   │   └── equivalent_circuit.png
+│   └── screenshots/
+│       ├── gui_calculator.png
+│       ├── gui_lecture4_examples.png
+│       └── gui_antenna_types.png
 └── report/
-    └── main.tex                # Uncompiled LaTeX report (LuaLaTeX compatible with Arabic names)
+    ├── main.tex                # LaTeX report source (LuaLaTeX compatible with Arabic names)
+    └── report.pdf              # Compiled Project 2 PDF report (6-8 pages)
 ```
 
 ## Setup and Installation
@@ -72,6 +77,8 @@ Supported `--type` values: `dipole`, `full_wave_dipole`, `monopole`, `patch`, `l
 python src/cli.py --lecture-examples
 ```
 
+Verifies Slides 11, 26–27, 41, 49, 52, and 53. *(Note: Lecture 4 Slide 27 prints doubled lengths for 2.4 GHz Wi-Fi; the toolkit evaluates the exact $L = k\lambda$ values of $0.125\text{ m}$, $0.0625\text{ m}$, and $0.03125\text{ m}$.)*
+
 ### 3. Regenerate Radiation Pattern Plots and Diagrams
 
 ```bash
@@ -91,12 +98,23 @@ python src/gui.py
 python -m unittest discover -s tests -v
 ```
 
+## Program Screenshots
+
+### Interactive Antenna Calculator (2.4 GHz Half-Wave Dipole, Scenario A)
+![GUI Calculator](assets/screenshots/gui_calculator.png)
+
+### Lecture 4 Numerical Verification View
+![GUI Lecture 4 Examples](assets/screenshots/gui_lecture4_examples.png)
+
+### Supported Antenna Models Selector
+![GUI Antenna Types](assets/screenshots/gui_antenna_types.png)
+
 ## Compiling the LaTeX Report
 
-The report source is located in `report/main.tex` and is intentionally left uncompiled. Because the cover page includes Arabic team member names via `fontspec` and `babel`, compile using **LuaLaTeX** (locally or on Overleaf by setting **Menu -> Compiler -> LuaLaTeX**):
+A compiled PDF report is tracked at `report/report.pdf`. To recompile `report/main.tex` locally (or on Overleaf by setting **Menu -> Compiler -> LuaLaTeX**), use **LuaLaTeX** so `fontspec` and `babel` render the Arabic team member names correctly:
 
 ```bash
 cd report
-lualatex main.tex
-lualatex main.tex
+lualatex -jobname=report main.tex
+lualatex -jobname=report main.tex
 ```

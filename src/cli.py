@@ -14,10 +14,9 @@ from pathlib import Path
 from antenna_calculator import (
     ANTENNA_PRESETS,
     calculate_antenna_parameters,
-    calculate_bandwidth,
-    calculate_photon_rate,
     convert_frequency_to_hz,
     format_frequency,
+    format_lecture4_examples,
     format_length,
 )
 from radiation_patterns import generate_all_plots
@@ -48,54 +47,7 @@ def print_result(res) -> None:
 
 def run_lecture4_examples() -> None:
     """Execute and display all numerical examples from Lecture 4 slides."""
-    print("\n=== Lecture 4 Numerical Verification Examples ===\n")
-
-    # 1. Photon rate at same power (Slide 11)
-    n_a = calculate_photon_rate(1.0, 1.0e9)
-    n_b = calculate_photon_rate(1.0, 10.0e9)
-    print("[Slide 11] Photon Rate at P = 1 W:")
-    print(f"  f_A = 1 GHz  -> N_A = {n_a:.3e} photons/s")
-    print(f"  f_B = 10 GHz -> N_B = {n_b:.3e} photons/s (Ratio N_A / N_B = {n_a / n_b:.1f}x)\n")
-
-    # 2. Wavelength & Length examples (Slides 26-27)
-    print("[Slides 26-27] Wavelength and Physical Antenna Lengths:")
-    cases = [
-        ("AM Radio", 1.0, "MHz"),
-        ("VHF Broadcast", 100.0, "MHz"),
-        ("UHF / Mobile", 1.0, "GHz"),
-        ("Wi-Fi (2.4 GHz)", 2.4, "GHz"),
-    ]
-    for label, freq_val, unit in cases:
-        f_hz = convert_frequency_to_hz(freq_val, unit)
-        full_res = calculate_antenna_parameters(f_hz, 73.0, 0.0, "full_wave_dipole")
-        half_res = calculate_antenna_parameters(f_hz, 73.0, 0.0, "dipole")
-        mono_res = calculate_antenna_parameters(f_hz, 36.5, 0.0, "monopole")
-        print(
-            f"  {label:16s} ({freq_val:g} {unit}): "
-            f"lambda = {full_res.wavelength_m:.4g} m | "
-            f"Full = {full_res.antenna_length_m:.4g} m | "
-            f"Half = {half_res.antenna_length_m:.4g} m | "
-            f"Quarter = {mono_res.antenna_length_m:.5g} m"
-        )
-
-    # 3. Radiation Resistance & Efficiency (Slide 52)
-    print("\n[Slide 52] Radiation Efficiency Scenarios (I_rms = 2 A):")
-    scen_a = calculate_antenna_parameters(1.0e9, rr_ohm=50.0, rl_ohm=10.0, antenna_type="dipole", current_rms_a=2.0)
-    scen_b = calculate_antenna_parameters(1.0e9, rr_ohm=10.0, rl_ohm=10.0, antenna_type="dipole", current_rms_a=2.0)
-    print(
-        f"  Scenario A (Rr=50, RL=10): Pr = {scen_a.radiated_power_w:.0f} W, "
-        f"Pl = {scen_a.loss_power_w:.0f} W, Pin = {scen_a.input_power_w:.0f} W, "
-        f"eta = {scen_a.efficiency_percent:.1f}%"
-    )
-    print(
-        f"  Scenario B (Rr=10, RL=10): Pr = {scen_b.radiated_power_w:.0f} W, "
-        f"Pl = {scen_b.loss_power_w:.0f} W, Pin = {scen_b.input_power_w:.0f} W, "
-        f"eta = {scen_b.efficiency_percent:.1f}%"
-    )
-
-    # 4. Bandwidth Example (Slide 53)
-    bw = calculate_bandwidth(700.0e6, 2.5e9)
-    print(f"\n[Slide 53] Bandwidth Example (FL = 700 MHz, FH = 2.5 GHz): BW = {format_frequency(bw)}\n")
+    print(f"\n{format_lecture4_examples()}\n")
 
 
 def main() -> None:
